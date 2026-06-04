@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="LiveStock_Management.Pages.MainPage"
+             Title="Livestock App">
+
+    <VerticalStackLayout Padding="30" Spacing="15" VerticalOptions="Center">
+
+        <Label Text="Farm Livestock Manager"
+               FontSize="26"
+               FontAttributes="Bold"
+               HorizontalOptions="Center" />
+
+        <Label Text="Please select an option:"
+               FontSize="16"
+               HorizontalOptions="Center"
+               Margin="0,0,0,20" />
+
+        <Button Text="View Livestock" Clicked="ViewClicked" />
+        <Button Text="Add Record" Clicked="AddClicked" />
+        <Button Text="Update Record" Clicked="UpdateClicked" />
+        <Button Text="Delete Record" Clicked="DeleteClicked" />
+        <Button Text="Statistics" Clicked="StatsClicked" />
+        <Button Text="Profit Forecast" Clicked="ForecastClicked" />
+
+    </VerticalStackLayout>
+</ContentPage>
