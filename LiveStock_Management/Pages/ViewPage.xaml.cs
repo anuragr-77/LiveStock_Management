@@ -35,6 +35,7 @@ public partial class ViewPage : ContentPage
             text += $"Sheep\t{s.Id}\t{s.Expense}\t{s.Weight}\t{s.Colour}\t\t{s.Wool}\n";
         }
 
+        // ListLabel should be defined as a Label in your XAML and accessed here as a Label, not object
         ListLabel.Text = text;
     }
 }
