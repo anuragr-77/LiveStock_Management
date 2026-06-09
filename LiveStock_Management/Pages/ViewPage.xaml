@@ -7,11 +7,6 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="5">
 
-            <Label Text="==Livestock List=="
-                   FontSize="20"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center"
-                   Margin="0,0,0,15" />
 
             <Label x:Name="ListLabel" FontFamily="Courier New" FontSize="14" />
 
