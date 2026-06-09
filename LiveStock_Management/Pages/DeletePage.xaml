@@ -6,18 +6,37 @@
 
     <VerticalStackLayout Padding="20" Spacing="10">
 
-        <Label Text="====Delete records===="
+        <!-- Title -->
+        <Label Text="==== Delete Records ===="
                FontSize="20"
                FontAttributes="Bold"
                HorizontalOptions="Center"
                Margin="0,0,0,10" />
 
-        <Label Text="Enter livestock id:" />
-        <Entry x:Name="IdEntry" Keyboard="Numeric" />
+        <!-- Picker to select livestock by ID -->
+        <Label Text="Select Livestock to Delete:" />
+        <Picker x:Name="LivestockPicker"
+                Title="Select a record..."
+                SelectedIndexChanged="LivestockPickerChanged" />
 
-        <Button Text="Delete" Clicked="DeleteClicked" />
+        <!-- Shows selected record details -->
+        <Label x:Name="ExistingLabel"
+               FontSize="14"
+               TextColor="Gray"
+               IsVisible="False" />
 
-        <Label x:Name="ResultLabel" FontSize="14" HorizontalOptions="Center" />
+        <!-- Delete Button — hidden until a record is selected -->
+        <Button x:Name="DeleteButton"
+                Text="Delete Record"
+                Clicked="DeleteClicked"
+                IsVisible="False"
+                Margin="0,10,0,0" />
+
+        <!-- Result Message -->
+        <Label x:Name="ResultLabel"
+               FontSize="14"
+               HorizontalOptions="Center"
+               TextColor="Red" />
 
     </VerticalStackLayout>
 </ContentPage>

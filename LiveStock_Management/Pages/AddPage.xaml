@@ -7,30 +7,74 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="10">
 
-            <Label Text="====Insert records===="
+            <!-- Title -->
+            <Label Text="==== Insert Records ===="
                    FontSize="20"
                    FontAttributes="Bold"
                    HorizontalOptions="Center"
                    Margin="0,0,0,10" />
 
-            <Label Text="Enter livestock type (cow/sheep):" />
-            <Entry x:Name="TypeEntry" />
+            <!-- Livestock Type Picker -->
+            <Label Text="Select Livestock Type:" />
+            <Picker x:Name="TypePicker"
+                    Title="Select type..."
+                    SelectedIndexChanged="TypePickerChanged">
+                <Picker.Items>
+                    <x:String>Cow</x:String>
+                    <x:String>Sheep</x:String>
+                </Picker.Items>
+            </Picker>
 
-            <Label Text="Enter expense:" />
-            <Entry x:Name="ExpenseEntry" Keyboard="Numeric" />
+            <!-- Expense -->
+            <Label Text="Enter Expense ($):" />
+            <Entry x:Name="ExpenseEntry"
+                   Placeholder="e.g. 30.5"
+                   Keyboard="Numeric" />
 
-            <Label Text="Enter weight:" />
-            <Entry x:Name="WeightEntry" Keyboard="Numeric" />
+            <!-- Weight -->
+            <Label Text="Enter Weight (kg):" />
+            <Entry x:Name="WeightEntry"
+                   Placeholder="e.g. 250.0"
+                   Keyboard="Numeric" />
 
-            <Label Text="Enter livestock colour (black/red/white):" />
-            <Entry x:Name="ColourEntry" />
+            <!-- Colour Picker -->
+            <Label Text="Select Colour:" />
+            <Picker x:Name="ColourPicker">
+                <Picker.Items>
+                    <x:String>Black</x:String>
+                    <x:String>Red</x:String>
+                    <x:String>White</x:String>
+                </Picker.Items>
+            </Picker>
 
-            <Label Text="Enter milk (cow) or wool (sheep):" />
-            <Entry x:Name="ProduceEntry" Keyboard="Numeric" />
+            <!-- Milk — only shown when Cow is selected -->
+            <Label x:Name="MilkLabel"
+                   Text="Enter Milk (kg/day):"
+                   IsVisible="False" />
+            <Entry x:Name="MilkEntry"
+                   Placeholder="e.g. 21.5"
+                   Keyboard="Numeric"
+                   IsVisible="False" />
 
-            <Button Text="Add" Clicked="AddClicked" Margin="0,10,0,0" />
+            <!-- Wool — only shown when Sheep is selected -->
+            <Label x:Name="WoolLabel"
+                   Text="Enter Wool (kg/day):"
+                   IsVisible="False" />
+            <Entry x:Name="WoolEntry"
+                   Placeholder="e.g. 9.0"
+                   Keyboard="Numeric"
+                   IsVisible="False" />
 
-            <Label x:Name="ResultLabel" FontSize="14" HorizontalOptions="Center" />
+            <!-- Add Button -->
+            <Button Text="Add Record"
+                    Clicked="AddClicked"
+                    Margin="0,10,0,0" />
+
+            <!-- Result Message -->
+            <Label x:Name="ResultLabel"
+                   FontSize="14"
+                   HorizontalOptions="Center"
+                   TextColor="Green" />
 
         </VerticalStackLayout>
     </ScrollView>

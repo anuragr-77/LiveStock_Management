@@ -10,7 +10,6 @@ public partial class ViewPage : ContentPage
         LoadList();
     }
 
-    // Reload list every time the page is shown (in case records were added/edited)
     protected override void OnAppearing()
     {
         base.OnAppearing();
@@ -19,23 +18,38 @@ public partial class ViewPage : ContentPage
 
     private void LoadList()
     {
-        string text = "";
+        var items = new List<object>();
 
-        // Get cows
         var cows = db.GetCows();
         foreach (var c in cows)
         {
-            text += $"Cow\t{c.Id}\t{c.Expense}\t{c.Weight}\t{c.Colour}\t{c.Milk}\n";
+            items.Add(new
+            {
+                Type = "Cow",
+                Id = c.Id.ToString(),
+                Expense = c.Expense.ToString(),
+                Weight = c.Weight.ToString(),
+                Colour = c.Colour,
+                Milk = c.Milk.ToString(), 
+                Wool = ""
+            });
         }
 
-        // Get sheep
         var sheep = db.GetSheep();
         foreach (var s in sheep)
         {
-            text += $"Sheep\t{s.Id}\t{s.Expense}\t{s.Weight}\t{s.Colour}\t\t{s.Wool}\n";
+            items.Add(new
+            {
+                Type = "Sheep",
+                Id = s.Id.ToString(),
+                Expense = s.Expense.ToString(),
+                Weight = s.Weight.ToString(),
+                Colour = s.Colour,
+                Milk = "",
+                Wool = s.Wool.ToString()
+            });
         }
 
-        // ListLabel should be defined as a Label in your XAML and accessed here as a Label, not object
-        ListLabel.Text = text;
+        LivestockCollection.ItemsSource = items;
     }
 }

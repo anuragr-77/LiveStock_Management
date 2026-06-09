@@ -8,40 +8,95 @@ public partial class DeletePage : ContentPage
     {
         InitializeComponent();
     }
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        LoadPicker();
+    }
+
+    private void LoadPicker()
+    {
+        LivestockPicker.Items.Clear();
+
+        var cows = db.GetCows();
+        foreach (var c in cows)
+        {
+            LivestockPicker.Items.Add($"Cow {c.Id}");
+        }
+
+        var sheep = db.GetSheep();
+        foreach (var s in sheep)
+        {
+            LivestockPicker.Items.Add($"Sheep {s.Id}");
+        }
+
+        ExistingLabel.IsVisible = false;
+        DeleteButton.IsVisible = false;
+        ResultLabel.Text = "";
+    }
+
+    private void LivestockPickerChanged(object sender, EventArgs e)
+    {
+        if (LivestockPicker.SelectedItem is not string selected)
+            return;
+
+        ResultLabel.Text = "";
+
+        string[] parts = selected.Split(' ');
+        string type = parts[0];
+        int id = int.Parse(parts[1]);
+
+        if (type == "Cow")
+        {
+            var cow = db.FindCow(id);
+            if (cow != null)
+            {
+                ExistingLabel.Text = $"Selected: Cow {cow.Id}  Exp:{cow.Expense}  Wt:{cow.Weight}  {cow.Colour}  Milk:{cow.Milk}";
+                ExistingLabel.IsVisible = true;
+                DeleteButton.IsVisible = true;
+            }
+        }
+        else if (type == "Sheep")
+        {
+            var sheep = db.FindSheep(id);
+            if (sheep != null)
+            {
+                ExistingLabel.Text = $"Selected: Sheep {sheep.Id}  Exp:{sheep.Expense}  Wt:{sheep.Weight}  {sheep.Colour}  Wool:{sheep.Wool}";
+                ExistingLabel.IsVisible = true;
+                DeleteButton.IsVisible = true;
+            }
+        }
+    }
 
     private async void DeleteClicked(object sender, EventArgs e)
     {
-        int id;
-        if (!int.TryParse(IdEntry.Text, out id))
-        {
-            await DisplayAlert("Error", "Invalid input", "OK");
+        if (LivestockPicker.SelectedItem is not string selected)
             return;
-        }
 
-        // Look up the record first to check if it exists
-        var cow = db.FindCow(id);
-        var sheep = db.FindSheep(id);
-
-        if (cow == null && sheep == null)
-        {
-            await DisplayAlert("Error", "Non-existent livestock ID", "OK");
-            return;
-        }
-
-        // Build a message of the record so the user can see what they are deleting
+        string[] parts = selected.Split(' ');
+        string type = parts[0];
+        int id = int.Parse(parts[1]);
         string info = "";
-        if (cow != null)
-            info = $"Cow {cow.Id}  {cow.Expense}  {cow.Weight}  {cow.Colour}  {cow.Milk}";
-        else if (sheep != null)
-            info = $"Sheep {sheep.Id}  {sheep.Expense}  {sheep.Weight}  {sheep.Colour}  {sheep.Wool}";
+        if (type == "Cow")
+        {
+            var cow = db.FindCow(id);
+            if (cow != null)
+                info = $"Cow {cow.Id}  {cow.Expense}  {cow.Weight}  {cow.Colour}  {cow.Milk}";
+        }
+        else if (type == "Sheep")
+        {
+            var sheep = db.FindSheep(id);
+            if (sheep != null)
+                info = $"Sheep {sheep.Id}  {sheep.Expense}  {sheep.Weight}  {sheep.Colour}  {sheep.Wool}";
+        }
 
-        // Ask for confirmation before deleting
-        bool ok = await DisplayAlert("Confirm", "Delete this record?\n" + info, "Yes", "No");
+        bool ok = await DisplayAlert("Confirm Delete", "Delete this record?\n" + info, "Yes", "No");
         if (!ok)
             return;
 
         db.Delete(id);
         ResultLabel.Text = "Record deleted: " + info;
-        IdEntry.Text = "";
+
+        LoadPicker();
     }
 }

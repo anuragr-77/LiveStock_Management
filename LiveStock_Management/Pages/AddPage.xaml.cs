@@ -11,75 +11,97 @@ public partial class AddPage : ContentPage
         InitializeComponent();
     }
 
+    // Show Milk or Wool field depending on selected type
+    private void TypePickerChanged(object sender, EventArgs e)
+    {
+        if (TypePicker.SelectedItem is not string type)
+            return;
+
+        MilkLabel.IsVisible = type == "Cow";
+        MilkEntry.IsVisible = type == "Cow";
+        WoolLabel.IsVisible = type == "Sheep";
+        WoolEntry.IsVisible = type == "Sheep";
+    }
+
     private async void AddClicked(object sender, EventArgs e)
     {
-        // Check type
-        string type = (TypeEntry.Text ?? "").Trim().ToLower();
-        if (type != "cow" && type != "sheep")
+        // Validate type selection
+        if (TypePicker.SelectedItem is not string type)
         {
-            await DisplayAlert("Error", "Invalid livestock type", "OK");
+            await DisplayAlert("Error", "Please select a livestock type", "OK");
             return;
         }
 
-        // Check expense is a number
-        double expense;
-        if (!double.TryParse(ExpenseEntry.Text, out expense))
+        // Validate expense
+        if (!double.TryParse(ExpenseEntry.Text, out double expense) || expense <= 0)
         {
-            await DisplayAlert("Error", "Invalid input", "OK");
+            await DisplayAlert("Error", "Please enter a valid expense value", "OK");
             return;
         }
 
-        // Check weight is a number
-        double weight;
-        if (!double.TryParse(WeightEntry.Text, out weight))
+        // Validate weight
+        if (!double.TryParse(WeightEntry.Text, out double weight) || weight <= 0)
         {
-            await DisplayAlert("Error", "Invalid input", "OK");
+            await DisplayAlert("Error", "Please enter a valid weight value", "OK");
             return;
         }
 
-        // Check colour
-        string colour = (ColourEntry.Text ?? "").Trim().ToLower();
-        if (colour != "black" && colour != "red" && colour != "white")
+        // Validate colour selection
+        if (ColourPicker.SelectedItem is not string colour)
         {
-            await DisplayAlert("Error", "Invalid input", "OK");
+            await DisplayAlert("Error", "Please select a colour", "OK");
             return;
         }
 
-        // Check milk/wool is a number
-        double produce;
-        if (!double.TryParse(ProduceEntry.Text, out produce))
+        if (type == "Cow")
         {
-            await DisplayAlert("Error", "Invalid input", "OK");
-            return;
-        }
+            // Validate milk
+            if (!double.TryParse(MilkEntry.Text, out double milk) || milk <= 0)
+            {
+                await DisplayAlert("Error", "Please enter a valid milk value", "OK");
+                return;
+            }
 
-        // Add the record
-        if (type == "cow")
-        {
-            Cow c = new Cow();
-            c.Expense = expense;
-            c.Weight = weight;
-            c.Colour = colour;
-            c.Milk = produce;
+            Cow c = new Cow
+            {
+                Expense = expense,
+                Weight = weight,
+                Colour = colour.ToLower(),
+                Milk = milk
+            };
             db.AddCow(c);
-            ResultLabel.Text = $"Record added: Cow {c.Id}  {expense}  {weight}  {colour}  {produce}";
+            ResultLabel.Text = $"Record added: Cow {c.Id}  {expense}  {weight}  {colour}  {milk}";
         }
         else
         {
-            Sheep s = new Sheep();
-            s.Expense = expense;
-            s.Weight = weight;
-            s.Colour = colour;
-            s.Wool = produce;
+            // Validate wool
+            if (!double.TryParse(WoolEntry.Text, out double wool) || wool <= 0)
+            {
+                await DisplayAlert("Error", "Please enter a valid wool value", "OK");
+                return;
+            }
+
+            Sheep s = new Sheep
+            {
+                Expense = expense,
+                Weight = weight,
+                Colour = colour.ToLower(),
+                Wool = wool
+            };
             db.AddSheep(s);
-            ResultLabel.Text = $"Record added: Sheep {s.Id}  {expense}  {weight}  {colour}  {produce}";
+            ResultLabel.Text = $"Record added: Sheep {s.Id}  {expense}  {weight}  {colour}  {wool}";
         }
 
-        // Clear the form
-        TypeEntry.Text = "";
+        TypePicker.SelectedItem = null;
+        ColourPicker.SelectedItem = null;
         ExpenseEntry.Text = "";
         WeightEntry.Text = "";
-        ColourEntry.Text = "";
-        ProduceEntry.Text = "";
+        MilkEntry.Text = "";
+        WoolEntry.Text = "";
+
+        MilkLabel.IsVisible = false;
+        MilkEntry.IsVisible = false;
+        WoolLabel.IsVisible = false;
+        WoolEntry.IsVisible = false;
     }
 }

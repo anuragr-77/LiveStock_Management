@@ -8,37 +8,107 @@ public partial class UpdatePage : ContentPage
     Cow? foundCow = null;
     Sheep? foundSheep = null;
 
+    List<string> pickerItems = new List<string>();
+
     public UpdatePage()
     {
         InitializeComponent();
     }
 
-    private async void FindClicked(object sender, EventArgs e)
+    protected override void OnAppearing()
     {
-        int id;
-        if (!int.TryParse(IdEntry.Text, out id))
+        base.OnAppearing();
+        LoadPicker();
+    }
+
+    private void LoadPicker()
+    {
+        pickerItems.Clear();
+        LivestockPicker.Items.Clear();
+
+        var cows = db.GetCows();
+        foreach (var c in cows)
         {
-            await DisplayAlert("Error", "Invalid input", "OK");
+            string item = $"Cow  {c.Id}";
+            pickerItems.Add(item);
+            LivestockPicker.Items.Add(item);
+        }
+        var sheep = db.GetSheep();
+        foreach (var s in sheep)
+        {
+            string item = $"Sheep  {s.Id}";
+            pickerItems.Add(item);
+            LivestockPicker.Items.Add(item);
+        }
+        EditForm.IsVisible = false;
+        ExistingLabel.IsVisible = false;
+        ResultLabel.Text = "";
+        foundCow = null;
+        foundSheep = null;
+    }
+
+    private void LivestockPickerChanged(object sender, EventArgs e)
+    {
+        if (LivestockPicker.SelectedItem is not string selected)
             return;
-        }
 
-        foundCow = db.FindCow(id);
-        foundSheep = db.FindSheep(id);
+        foundCow = null;
+        foundSheep = null;
+        ResultLabel.Text = "";
 
-        if (foundCow != null)
+        if (selected.StartsWith("Cow"))
         {
-            ExistingLabel.Text = $"Existing record to be updated: Cow {foundCow.Id}  {foundCow.Expense}  {foundCow.Weight}  {foundCow.Colour}  {foundCow.Milk}";
-            EditForm.IsVisible = true;
+            string[] parts = selected.Split("  ");
+            if (int.TryParse(parts[1].Trim(), out int id))
+            {
+                foundCow = db.FindCow(id);
+            }
+
+            if (foundCow != null)
+            {
+                ExistingLabel.Text = $"Selected: Cow {foundCow.Id}  {foundCow.Expense}  {foundCow.Weight}  {foundCow.Colour}  Milk:{foundCow.Milk}";
+                ExistingLabel.IsVisible = true;
+
+                ExpenseEntry.Text = foundCow.Expense.ToString();
+                WeightEntry.Text = foundCow.Weight.ToString();
+                ColourPicker.SelectedItem = char.ToUpper(foundCow.Colour[0]) + foundCow.Colour.Substring(1);
+
+                // Show milk, hide wool
+                MilkLabel.IsVisible = true;
+                MilkEntry.IsVisible = true;
+                MilkEntry.Text = foundCow.Milk.ToString();
+                WoolLabel.IsVisible = false;
+                WoolEntry.IsVisible = false;
+                WoolEntry.Text = "";
+
+                EditForm.IsVisible = true;
+            }
         }
-        else if (foundSheep != null)
+        else if (selected.StartsWith("Sheep"))
         {
-            ExistingLabel.Text = $"Existing record to be updated: Sheep {foundSheep.Id}  {foundSheep.Expense}  {foundSheep.Weight}  {foundSheep.Colour}  {foundSheep.Wool}";
-            EditForm.IsVisible = true;
-        }
-        else
-        {
-            ExistingLabel.Text = "Non-existent livestock ID";
-            EditForm.IsVisible = false;
+            string[] parts = selected.Split("  ");
+            if (int.TryParse(parts[1].Trim(), out int id))
+            {
+                foundSheep = db.FindSheep(id);
+            }
+
+            if (foundSheep != null)
+            {
+                ExistingLabel.Text = $"Selected: Sheep {foundSheep.Id}  {foundSheep.Expense}  {foundSheep.Weight}  {foundSheep.Colour}  Wool:{foundSheep.Wool}";
+                ExistingLabel.IsVisible = true;
+
+                ExpenseEntry.Text = foundSheep.Expense.ToString();
+                WeightEntry.Text = foundSheep.Weight.ToString();
+                ColourPicker.SelectedItem = char.ToUpper(foundSheep.Colour[0]) + foundSheep.Colour.Substring(1);
+                WoolLabel.IsVisible = true;
+                WoolEntry.IsVisible = true;
+                WoolEntry.Text = foundSheep.Wool.ToString();
+                MilkLabel.IsVisible = false;
+                MilkEntry.IsVisible = false;
+                MilkEntry.Text = "";
+
+                EditForm.IsVisible = true;
+            }
         }
     }
 
@@ -46,102 +116,81 @@ public partial class UpdatePage : ContentPage
     {
         if (foundCow != null)
         {
-            // Update each field only if user typed something
-            if (!string.IsNullOrWhiteSpace(ExpenseEntry.Text))
+            // Validate and update expense
+            if (!double.TryParse(ExpenseEntry.Text, out double expense) || expense <= 0)
             {
-                double v;
-                if (!double.TryParse(ExpenseEntry.Text, out v))
-                {
-                    await DisplayAlert("Error", "Invalid input", "OK");
-                    return;
-                }
-                foundCow.Expense = v;
+                await DisplayAlert("Error", "Please enter a valid expense value", "OK");
+                return;
             }
 
-            if (!string.IsNullOrWhiteSpace(WeightEntry.Text))
+            // Validate and update weight
+            if (!double.TryParse(WeightEntry.Text, out double weight) || weight <= 0)
             {
-                double v;
-                if (!double.TryParse(WeightEntry.Text, out v))
-                {
-                    await DisplayAlert("Error", "Invalid input", "OK");
-                    return;
-                }
-                foundCow.Weight = v;
+                await DisplayAlert("Error", "Please enter a valid weight value", "OK");
+                return;
             }
 
-            if (!string.IsNullOrWhiteSpace(ColourEntry.Text))
+            // Validate colour
+            if (ColourPicker.SelectedItem is not string colour)
             {
-                string c = ColourEntry.Text.Trim().ToLower();
-                if (c != "black" && c != "red" && c != "white")
-                {
-                    await DisplayAlert("Error", "Invalid input", "OK");
-                    return;
-                }
-                foundCow.Colour = c;
+                await DisplayAlert("Error", "Please select a colour", "OK");
+                return;
             }
 
-            if (!string.IsNullOrWhiteSpace(ProduceEntry.Text))
+            // Validate milk
+            if (!double.TryParse(MilkEntry.Text, out double milk) || milk <= 0)
             {
-                double v;
-                if (!double.TryParse(ProduceEntry.Text, out v))
-                {
-                    await DisplayAlert("Error", "Invalid input", "OK");
-                    return;
-                }
-                foundCow.Milk = v;
+                await DisplayAlert("Error", "Please enter a valid milk value", "OK");
+                return;
             }
+
+            foundCow.Expense = expense;
+            foundCow.Weight = weight;
+            foundCow.Colour = colour.ToLower();
+            foundCow.Milk = milk;
 
             db.UpdateCow(foundCow);
             ResultLabel.Text = $"Record updated: Cow {foundCow.Id}  {foundCow.Expense}  {foundCow.Weight}  {foundCow.Colour}  {foundCow.Milk}";
         }
         else if (foundSheep != null)
         {
-            if (!string.IsNullOrWhiteSpace(ExpenseEntry.Text))
+            // Validate and update expense
+            if (!double.TryParse(ExpenseEntry.Text, out double expense) || expense <= 0)
             {
-                double v;
-                if (!double.TryParse(ExpenseEntry.Text, out v))
-                {
-                    await DisplayAlert("Error", "Invalid input", "OK");
-                    return;
-                }
-                foundSheep.Expense = v;
+                await DisplayAlert("Error", "Please enter a valid expense value", "OK");
+                return;
             }
 
-            if (!string.IsNullOrWhiteSpace(WeightEntry.Text))
+            // Validate and update weight
+            if (!double.TryParse(WeightEntry.Text, out double weight) || weight <= 0)
             {
-                double v;
-                if (!double.TryParse(WeightEntry.Text, out v))
-                {
-                    await DisplayAlert("Error", "Invalid input", "OK");
-                    return;
-                }
-                foundSheep.Weight = v;
+                await DisplayAlert("Error", "Please enter a valid weight value", "OK");
+                return;
             }
 
-            if (!string.IsNullOrWhiteSpace(ColourEntry.Text))
+            // Validate colour
+            if (ColourPicker.SelectedItem is not string colour)
             {
-                string c = ColourEntry.Text.Trim().ToLower();
-                if (c != "black" && c != "red" && c != "white")
-                {
-                    await DisplayAlert("Error", "Invalid input", "OK");
-                    return;
-                }
-                foundSheep.Colour = c;
+                await DisplayAlert("Error", "Please select a colour", "OK");
+                return;
             }
 
-            if (!string.IsNullOrWhiteSpace(ProduceEntry.Text))
+            // Validate wool
+            if (!double.TryParse(WoolEntry.Text, out double wool) || wool <= 0)
             {
-                double v;
-                if (!double.TryParse(ProduceEntry.Text, out v))
-                {
-                    await DisplayAlert("Error", "Invalid input", "OK");
-                    return;
-                }
-                foundSheep.Wool = v;
+                await DisplayAlert("Error", "Please enter a valid wool value", "OK");
+                return;
             }
+
+            foundSheep.Expense = expense;
+            foundSheep.Weight = weight;
+            foundSheep.Colour = colour.ToLower();
+            foundSheep.Wool = wool;
 
             db.UpdateSheep(foundSheep);
             ResultLabel.Text = $"Record updated: Sheep {foundSheep.Id}  {foundSheep.Expense}  {foundSheep.Weight}  {foundSheep.Colour}  {foundSheep.Wool}";
         }
+
+        LoadPicker();
     }
 }
