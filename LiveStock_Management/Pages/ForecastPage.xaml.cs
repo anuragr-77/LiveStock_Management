@@ -13,31 +13,30 @@ public partial class ForecastPage : ContentPage
 
     private async void ForecastClicked(object sender, EventArgs e)
     {
-        // Check type
-        string type = (TypeEntry.Text ?? "").Trim().ToLower();
-        if (type != "cow" && type != "sheep")
+        // Validate type selection
+        if (TypePicker.SelectedItem is not string selectedType)
         {
-            await DisplayAlert("Error", "Invalid input.", "OK");
+            await DisplayAlert("Error", "Please select a livestock type", "OK");
             return;
         }
 
+        // Convert to lowercase to match existing logic
+        string type = selectedType.ToLower();
+
         // Check quantity
-        int qty;
-        if (!int.TryParse(QtyEntry.Text, out qty) || qty <= 0)
+        if (!int.TryParse(QtyEntry.Text, out int qty) || qty <= 0)
         {
             await DisplayAlert("Error", "Please enter investment quantity.", "OK");
             return;
         }
 
         // Check days
-        int days;
-        if (!int.TryParse(DaysEntry.Text, out days) || days <= 0)
+        if (!int.TryParse(DaysEntry.Text, out int days) || days <= 0)
         {
             await DisplayAlert("Error", "Please enter a valid number of days (greater than 0).", "OK");
             return;
         }
 
-        // Get current animals of this type to work out the average daily profit
         string result = "==Calculation Results==\n";
 
         if (type == "cow")
@@ -48,14 +47,11 @@ public partial class ForecastPage : ContentPage
                 await DisplayAlert("Error", "No cows on the farm yet.", "OK");
                 return;
             }
-
             double total = 0;
             foreach (var c in cows)
                 total += c.GetProfit();
-
             double avg = total / cows.Count;
             double estProfit = avg * qty * days;
-
             result += $"Based on Avg Daily Cow Profit of ${avg:F2}\n";
             result += $"Buying {qty} cows would bring in estimated profit over {days} days: ${estProfit:F0}";
         }
@@ -67,14 +63,11 @@ public partial class ForecastPage : ContentPage
                 await DisplayAlert("Error", "No sheep on the farm yet.", "OK");
                 return;
             }
-
             double total = 0;
             foreach (var s in sheep)
                 total += s.GetProfit();
-
             double avg = total / sheep.Count;
             double estProfit = avg * qty * days;
-
             result += $"Based on Avg Daily Sheep Profit of ${avg:F2}\n";
             result += $"Buying {qty} sheep would bring in estimated profit over {days} days: ${estProfit:F0}";
         }
