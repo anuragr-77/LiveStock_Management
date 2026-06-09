@@ -2,11 +2,22 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="LiveStock_Management.Pages.DeletePage"
-             Title="DeletePage">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
+             Title="Delete Record">
+
+    <VerticalStackLayout Padding="20" Spacing="10">
+
+        <Label Text="====Delete records===="
+               FontSize="20"
+               FontAttributes="Bold"
+               HorizontalOptions="Center"
+               Margin="0,0,0,10" />
+
+        <Label Text="Enter livestock id:" />
+        <Entry x:Name="IdEntry" Keyboard="Numeric" />
+
+        <Button Text="Delete" Clicked="DeleteClicked" />
+
+        <Label x:Name="ResultLabel" FontSize="14" HorizontalOptions="Center" />
+
     </VerticalStackLayout>
 </ContentPage>
