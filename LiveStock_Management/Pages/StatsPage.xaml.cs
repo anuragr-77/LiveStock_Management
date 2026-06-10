@@ -14,28 +14,29 @@ public partial class StatsPage : ContentPage
     private async void CalculateClicked(object sender, EventArgs e)
     {
         // Validate days
-        int days;
-        if (!int.TryParse(DaysEntry.Text, out days) || days <= 0)
+        if (!int.TryParse(DaysEntry.Text, out int days) || days <= 0)
         {
             await DisplayAlert("Error", "Please enter a valid number of days", "OK");
             return;
         }
 
-        // Read type and colour
-        string type = (TypeEntry.Text ?? "").Trim().ToLower();
-        string colour = (ColourEntry.Text ?? "").Trim().ToLower();
-
-        if (type != "all" && type != "cow" && type != "sheep")
+        // Validate type picker
+        if (TypePicker.SelectedItem is not string selectedType)
         {
-            await DisplayAlert("Error", "Invalid input", "OK");
+            await DisplayAlert("Error", "Please select a livestock type", "OK");
             return;
         }
 
-        if (colour != "all" && colour != "black" && colour != "red" && colour != "white")
+        // Validate colour picker
+        if (ColourPicker.SelectedItem is not string selectedColour)
         {
-            await DisplayAlert("Error", "Invalid input", "OK");
+            await DisplayAlert("Error", "Please select a livestock colour", "OK");
             return;
         }
+
+        // Convert to lowercase to match existing logic
+        string type = selectedType.ToLower();
+        string colour = selectedColour.ToLower();
 
         // Get all records
         var cows = db.GetCows();
@@ -115,7 +116,7 @@ public partial class StatsPage : ContentPage
         if (totalDailyWool > 0)
             result += $"- Wool (from Sheep): {wool:F0}kg\n";
 
-        // Daily Profit Breakdown - only when All / All
+        // Daily Profit Breakdown — only when All / All
         if (type == "all" && colour == "all")
         {
             double cowProfit = 0;
